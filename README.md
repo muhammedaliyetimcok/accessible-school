@@ -1,91 +1,102 @@
-# Erisilebilir Okul
+# Accessible School
 
-Erisilebilir Okul, farkli engel gruplarina yonelik yardimci teknolojileri tek bir mobil uygulamada birlestiren Flutter tabanli bir projedir.
+Accessible School is a Flutter-based project that brings together assistive technologies for different disability groups within a single mobile application.
 
-Uygulama 4 ana baslik etrafinda kurgulanmistir:
+The app is built around 4 main pillars:
 
-1. **Gorme Asistani (Sesli Navigasyon)**
-2. **Hareket ve Kontrol (Fiziksel Erisim)**
-3. **Isaret Dili Cevirmeni**
-4. **Alternatif Iletisim**
+1. **Vision Assistant (Voice Navigation)**
+2. **Mobility and Control (Physical Access)**
+3. **Sign Language Translator**
+4. **Alternative Communication**
 
-Bu yapi sayesinde proje yalnizca tek bir ozellige degil, kurum ici erisilebilirlik deneyiminin butunune odaklanir.
+Thanks to this structure, the project focuses not on a single feature, but on the overall accessibility experience within an institution.
 
-## Ana Kapsam ve Yol Haritasi
+## Main Scope and Roadmap
 
-### 1) Gorme Asistani (Aktif)
-Su an uygulamada calisan cekirdek moduller:
+### 1) Vision Assistant (Active)
 
-- Sesli Navigasyon (konum + sesli hedef + harita yonlendirmesi)
-- Engel ve Tehlike Algilama (kamera + nesne etiketleme + sesli geri bildirim)
-- Metin Okuyucu OCR (kamera + metin algilama + sesli okuma)
-- Akilli Bina Entegrasyonu (BLE tabanli asansor cagirimi)
-- Yuz ve Kisi Tanima (kamera tabanli algilama + sesli geri bildirim)
+Core modules currently working in the app:
 
-### 2) Hareket ve Kontrol (Planli Genisleme)
-- Fiziksel erisim senaryolari (kampus ici yonlendirme, erisilebilir rota mantigi)
-- IoT/BLE/NFC benzeri entegrasyonlar ile hareket destekleri
+- Voice Navigation (location + spoken destination + map guidance)
+- Obstacle and Hazard Detection (camera + object labeling + audio feedback)
+- Text Reader OCR (camera + text detection + text-to-speech)
+- Smart Building Integration (BLE-based elevator calling)
+- Face and Person Recognition (camera-based detection + audio feedback)
 
-### 3) Isaret Dili Cevirmeni (Planli Genisleme)
-- Isaret dili iletisimi icin ceviri ve yardimci moduller
-- Metin/ses ve isaret dili arasinda kopru olusturan akislar
+### 2) Mobility and Control (Planned Expansion)
 
-### 4) Alternatif Iletisim (Planli Genisleme)
-- Alternatif iletisim panelleri
-- Hedef kitleye gore kisilestirilebilir iletisim araclari
+- Physical access scenarios (on-campus routing, accessible route logic)
+- Mobility support via IoT/BLE/NFC-like integrations
 
-## Teknik Yapi
+### 3) Sign Language Translator (Planned Expansion)
+
+- Translation and assistive modules for sign language communication
+- Flows that bridge text/speech and sign language
+
+### 4) Alternative Communication (Planned Expansion)
+
+- Alternative communication panels
+- Communication tools customizable to the target audience
+
+## Technical Structure
 
 - Flutter + Dart
-- Ekran tabanli moduler yapi (`lib/screens`)
-- Ortak servis katmani (ornek: TTS, izin, kamera bootstrap)
-- Cihaz ozellikleri:
-  - Kamera
-  - Konum/GPS
-  - Mikrofon/Speech-to-Text
+- Screen-based modular structure (`lib/screens`)
+- Shared service layer (e.g. TTS, permissions, camera bootstrap)
+- Device features:
+  - Camera
+  - Location/GPS
+  - Microphone / Speech-to-Text
   - Bluetooth Low Energy (BLE)
 
-## Kurulum
+## Setup
 
-### On Kosullar
-- Flutter SDK (Dart ile birlikte)
-- Android Studio veya Xcode (hedef platforma gore)
-- Gercek cihaz tavsiye edilir (kamera, BLE, GPS testleri icin)
+### Prerequisites
 
-### Adimlar
-1. Bagimliliklari yukleyin:
+- Flutter SDK (with Dart)
+- Android Studio or Xcode (depending on target platform)
+- A physical device is recommended (for camera, BLE, and GPS testing)
+
+### Steps
+
+1. Install dependencies:
    - `flutter pub get`
-2. Uygulamayi calistirin:
+2. Run the app:
    - `flutter run`
 
-## Izinler
+## Permissions
 
-Ozelliklere gore uygulama asagidaki izinleri kullanir:
-- Kamera
-- Konum
-- Mikrofon
-- Galeri
+Depending on the feature, the app uses the following permissions:
+
+- Camera
+- Location
+- Microphone
+- Gallery
 - Bluetooth
 
-Konfigurasyon dosyalari:
+Configuration files:
+
 - Android: `android/app/src/main/AndroidManifest.xml`
 - iOS: `ios/Runner/Info.plist`
 
-## Test ve Kalite
+## Testing and Quality
 
-### Statik analiz
+### Static analysis
+
 - `flutter analyze`
 
-### Test
+### Tests
+
 - `flutter test`
 
-### Kisa dogrulama checklisti (4 ana baslik odakli)
-- Ana ekranda 4 basligin gorunurlugu dogrulansin.
-- 1. baslik altindaki alt modullerin acilisi ve temel akislari dogrulansin.
-- Henuz planli olan 2-3-4. basliklar icin navigasyon/yer tutucu davranislari kontrollu kalsin.
+### Quick verification checklist (focused on the 4 main pillars)
 
-## Proje Notlari
+- Verify that all 4 pillars are visible on the home screen.
+- Verify that the sub-modules under pillar 1 open correctly and follow their core flows.
+- Keep navigation/placeholder behavior for pillars 2, 3, and 4 (still planned) under control.
 
-- Kamera, BLE, GPS ve mikrofon kullanan moduller gercek cihazda daha saglikli test edilir.
-- Uretim dagitimi icin Android/iOS release signing ayarlari ayrica tamamlanmalidir.
-- Bu README proje kapsamini 4 ana baslik uzerinden takip etmeyi hedefler; gelisimler bu catiya gore guncellenmelidir.
+## Project Notes
+
+- Modules using camera, BLE, GPS, and microphone are best tested on a physical device.
+- Android/iOS release signing configuration must be completed separately for production deployment.
+- This README aims to track the project scope around the 4 main pillars; future development should be updated according to this structure.
