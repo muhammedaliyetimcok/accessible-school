@@ -83,11 +83,14 @@ class _MainScreenState extends State<MainScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10, left: 15, right: 15),
       decoration: BoxDecoration(color: const Color(0xFFF9FAFB), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE5E7EB), width: 1)),
-      child: ListTile(
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
         onTap: onTap,
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF1F2937))),
         subtitle: Text(subtitle, style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280))),
         trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF9CA3AF)),
+        ),
       ),
     );
   }
