@@ -1,102 +1,61 @@
-# Accessible School
+# Accessible School | Erişilebilir Okul
 
-Accessible School is a Flutter-based project that brings together assistive technologies for different disability groups within a single mobile application.
+A Flutter mobile prototype exploring practical accessibility tools for university campuses. It combines on-device computer vision, Turkish speech input and output, external walking directions and Bluetooth Low Energy discovery.
 
-The app is built around 4 main pillars:
+## Features
 
-1. **Vision Assistant (Voice Navigation)**
-2. **Mobility and Control (Physical Access)**
-3. **Sign Language Translator**
-4. **Alternative Communication**
+| Module | Implementation |
+| --- | --- |
+| Voice navigation | Typed or spoken destination, confirmation before opening walking directions in Google Maps, GPS availability check |
+| Text reader | On-device ML Kit Latin-script OCR, selectable results and Turkish text-to-speech |
+| Object detection | Single-image ML Kit object detection; reports detected objects without claiming distance or safe passage |
+| Face detection | Counts visible faces without identifying or enrolling individuals |
+| Smart building | Time-limited BLE device discovery and explicitly labeled hardware-free demo |
+| Profile | Local preferences and optional profile photo |
 
-Thanks to this structure, the project focuses not on a single feature, but on the overall accessibility experience within an institution.
+Physical accessibility routing, sign-language translation and alternative communication remain roadmap items.
 
-## Main Scope and Roadmap
+## Architecture
 
-### 1) Vision Assistant (Active)
+```text
+lib/
+  screens/                  Navigation, camera tools, BLE, profile
+  features/vision/           Vision helpers
+  services/                  Speech and permission utilities
+test/                        Widget and unit tests
+.github/workflows/           Static analysis, tests and Android debug build
+```
 
-Core modules currently working in the app:
+The camera tools share initialization, permission handling, lifecycle cleanup and capture processing. Captured temporary images are deleted after scanning.
 
-- Voice Navigation (location + spoken destination + map guidance)
-- Obstacle and Hazard Detection (camera + object labeling + audio feedback)
-- Text Reader OCR (camera + text detection + text-to-speech)
-- Smart Building Integration (BLE-based elevator calling)
-- Face and Person Recognition (camera-based detection + audio feedback)
+## Run locally
 
-### 2) Mobility and Control (Planned Expansion)
+Use a Flutter SDK that supports Dart 3.11.4 or later. Android is the initial build target; camera, GPS, speech and BLE require a supported physical device.
 
-- Physical access scenarios (on-campus routing, accessible route logic)
-- Mobility support via IoT/BLE/NFC-like integrations
+```sh
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+flutter run
+```
 
-### 3) Sign Language Translator (Planned Expansion)
+[GitHub Actions](https://github.com/muhammedaliyetimcok/accessible-school/actions) runs automated checks and attempts an Android debug APK build. Build artifacts, when available, can be downloaded from the corresponding run.
 
-- Translation and assistive modules for sign language communication
-- Flows that bridge text/speech and sign language
+## Limitations and privacy
 
-### 4) Alternative Communication (Planned Expansion)
+This is an assistive technology prototype, not a certified navigation or safety device. A missed detection does not indicate a clear path. The app does not estimate physical distance, identify people, or send commands to real elevators. BLE device names alone do not authenticate devices. Walking directions are provided by an external map service and are not verified for accessibility. Speech recognition may use the device provider's network services. Profile fields are stored locally; avoid entering sensitive information on shared devices.
 
-- Alternative communication panels
-- Communication tools customizable to the target audience
+The previous experimental face-matching implementation was removed from the user flow because it had no validated identity accuracy. Existing profiles are not used. Real building integration requires authenticated hardware, a documented protocol and physical safety testing.
 
-## Technical Structure
+iOS support and real-device functionality have not been independently verified. Android debug builds are for evaluation, not production distribution.
 
-- Flutter + Dart
-- Screen-based modular structure (`lib/screens`)
-- Shared service layer (e.g. TTS, permissions, camera bootstrap)
-- Device features:
-  - Camera
-  - Location/GPS
-  - Microphone / Speech-to-Text
-  - Bluetooth Low Energy (BLE)
+## Next steps
 
-## Setup
+- Real-device accessibility and usability testing with informed participants
+- Accessible campus route data and verified indoor navigation
+- Authenticated BLE integration with a test device
+- Alternative communication and sign-language research
 
-### Prerequisites
+## Project context
 
-- Flutter SDK (with Dart)
-- Android Studio or Xcode (depending on target platform)
-- A physical device is recommended (for camera, BLE, and GPS testing)
-
-### Steps
-
-1. Install dependencies:
-   - `flutter pub get`
-2. Run the app:
-   - `flutter run`
-
-## Permissions
-
-Depending on the feature, the app uses the following permissions:
-
-- Camera
-- Location
-- Microphone
-- Gallery
-- Bluetooth
-
-Configuration files:
-
-- Android: `android/app/src/main/AndroidManifest.xml`
-- iOS: `ios/Runner/Info.plist`
-
-## Testing and Quality
-
-### Static analysis
-
-- `flutter analyze`
-
-### Tests
-
-- `flutter test`
-
-### Quick verification checklist (focused on the 4 main pillars)
-
-- Verify that all 4 pillars are visible on the home screen.
-- Verify that the sub-modules under pillar 1 open correctly and follow their core flows.
-- Keep navigation/placeholder behavior for pillars 2, 3, and 4 (still planned) under control.
-
-## Project Notes
-
-- Modules using camera, BLE, GPS, and microphone are best tested on a physical device.
-- Android/iOS release signing configuration must be completed separately for production deployment.
-- This README aims to track the project scope around the 4 main pillars; future development should be updated according to this structure.
+Developed as a university accessibility project. Repository changes preserve the original project history.

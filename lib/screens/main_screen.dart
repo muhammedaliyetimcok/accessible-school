@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:io'; // YEREL DOSYALARI (FOTOĞRAF) OKUMAK İÇİN EKLENDİ
+import 'dart:io';
 import 'active_navigation_screen.dart';
 import 'live_camera_screen.dart';
 import 'text_reader_screen.dart';
@@ -9,7 +9,7 @@ import 'smart_building_screen.dart';
 import 'face_person_screen.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({Key? key}) : super(key: key);
+  const MainScreen({super.key});
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
@@ -26,6 +26,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _loadProfileImage() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _profileImageUrl = prefs.getString('profile_image_url');
     });
@@ -38,6 +39,7 @@ class _MainScreenState extends State<MainScreen> {
     } else {
       await prefs.remove('profile_image_url');
     }
+    if (!mounted) return;
     setState(() {
       _profileImageUrl = url;
     });
@@ -61,14 +63,14 @@ class _MainScreenState extends State<MainScreen> {
                 ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF93F5D6), Color(0xFF73A7FA)])
                 : null,
             color: isSelected ? null : const Color(0xFFF9FAFB),
-            boxShadow: [if (isSelected) BoxShadow(color: const Color(0xFF73A7FA).withOpacity(0.4), blurRadius: 15, offset: const Offset(0, 5))],
+            boxShadow: [if (isSelected) BoxShadow(color: const Color(0xFF73A7FA).withValues(alpha: 0.4), blurRadius: 15, offset: const Offset(0, 5))],
             border: isSelected ? null : Border.all(color: const Color(0xFFE5E7EB)),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 25.0, horizontal: 15.0),
             child: Text(
               title,
-              style: TextStyle(color: isSelected ? Colors.white : const Color(0xFF4B5563), fontSize: 16, fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600),
+              style: TextStyle(color: isSelected ? const Color(0xFF12333D) : const Color(0xFF4B5563), fontSize: 16, fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600),
               textAlign: TextAlign.center,
             ),
           ),
@@ -111,7 +113,6 @@ class _MainScreenState extends State<MainScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // YENİ: NetworkImage YERİNE FileImage KULLANILDI
                     _profileImageUrl != null && _profileImageUrl!.isNotEmpty
                         ? CircleAvatar(radius: 35, backgroundImage: FileImage(File(_profileImageUrl!)), backgroundColor: Colors.transparent)
                         : const Icon(Icons.account_circle, size: 60, color: Color(0xFF6B7280)),
@@ -121,8 +122,8 @@ class _MainScreenState extends State<MainScreen> {
                 ),
               ),
             ),
-            ListTile(leading: const Icon(Icons.settings), title: const Text('Ayarlar'), onTap: () {}),
-            ListTile(leading: const Icon(Icons.history), title: const Text('Kullanım Geçmişi'), onTap: () {}),
+            ListTile(leading: const Icon(Icons.settings), title: const Text('Ayarlar (planlanıyor)'), enabled: false),
+            ListTile(leading: const Icon(Icons.history), title: const Text('Kullanım Geçmişi (planlanıyor)'), enabled: false),
           ],
         ),
       ),
@@ -132,16 +133,17 @@ class _MainScreenState extends State<MainScreen> {
           children: [
             _buildCategoryButton(context, 0, "GÖRME ASİSTANI\n(Sesli Navigasyon)", () {}),
             if (_selectedIndex == 0) ...[
-              _buildSubCategoryItem("Sesli Navigasyon", "Gerçek zamanlı GPS ve Rota", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ActiveNavigationScreen()))),
-              _buildSubCategoryItem("Engel ve Tehlike Algılama", "Gerçek kamera ile çevre taraması", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const LiveCameraScreen()))),
+              _buildSubCategoryItem("Sesli Navigasyon", "Sesli hedef ve harita yönlendirmesi", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ActiveNavigationScreen()))),
+              _buildSubCategoryItem("Engel ve Tehlike Algılama", "Tek karede nesne algılama · deneysel", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const LiveCameraScreen()))),
               _buildSubCategoryItem("Metin Okuyucu (OCR)", "Tabela, menü ve kapı yazıları", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const TextReaderScreen()))),
-              _buildSubCategoryItem("Akıllı Bina Entegrasyonu", "IoT ile kapı ve asansör kontrolü", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SmartBuildingScreen()))),
-              _buildSubCategoryItem("Yüz ve Kişi Tanıma", "Sosyal asistanlık ve kişi bildirimi", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const FacePersonScreen()))),
+              _buildSubCategoryItem("Akıllı Bina Entegrasyonu", "BLE cihaz keşfi · prototip", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SmartBuildingScreen()))),
+              _buildSubCategoryItem("Yüz ve Kişi Algılama", "Kimlik kaydetmeden yüz algılama", () => Navigator.push(context, MaterialPageRoute(builder: (context) => const FacePersonScreen()))),
               const SizedBox(height: 10),
             ],
             _buildCategoryButton(context, 1, "HAREKET VE KONTROL\n(Fiziksel Erişim)", () {}),
             _buildCategoryButton(context, 2, "İŞARET DİLİ ÇEVİRMENİ", () {}),
             _buildCategoryButton(context, 3, "ALTERNATİF İLETİŞİM", () {}),
+            if (_selectedIndex > 0) const Padding(padding: EdgeInsets.all(20), child: Text("Bu modül yol haritasında; henüz kullanıma hazır değil.")),
           ],
         ),
       ),
