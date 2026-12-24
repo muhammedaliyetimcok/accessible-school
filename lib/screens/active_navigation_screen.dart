@@ -1,173 +1,163 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:url_launcher/url_launcher.dart';
-import '../services/feature_permission_service.dart';
 import '../services/tr_tts_service.dart';
 
+Uri walkingDirections(String destination) => Uri.https('www.google.com', '/maps/dir/', {
+  'api': '1',
+  'destination': destination.trim(),
+  'travelmode': 'walking',
+});
+
 class ActiveNavigationScreen extends StatefulWidget {
-  const ActiveNavigationScreen({Key? key}) : super(key: key);
+  const ActiveNavigationScreen({super.key});
+
   @override
   State<ActiveNavigationScreen> createState() => _ActiveNavigationScreenState();
 }
 
 class _ActiveNavigationScreenState extends State<ActiveNavigationScreen> {
-  final TrTtsService _ttsService = TrTtsService();
-  final FeaturePermissionService _permissionService = FeaturePermissionService();
-  final stt.SpeechToText _speech = stt.SpeechToText();
-  
-  String _currentLocationText = "Konum aranıyor...";
-  bool _isLocating = true;
-  bool _isListening = false;
-  String _spokenDestination = "";
+  final _destination = TextEditingController();
+  final _speech = stt.SpeechToText();
+  final _tts = TrTtsService();
+  bool _listening = false;
+  bool _busy = false;
+  String _status = 'Hedefinizi yazın veya sesli girin.';
 
-  Future<void> _updateStatusAndSpeak(String message) async {
+  void _report(String message) {
     if (!mounted) return;
-    setState(() {
-      _currentLocationText = message;
-      _isLocating = false;
-    });
-    await _ttsService.speak(message);
+    setState(() => _status = message);
   }
 
-  @override
-  void initState() {
-    super.initState();
-    _startSequence();
-  }
-
-  // YENİ: Seslerin çarpışmasını önleyen sıralı başlatma algoritması
-  Future<void> _startSequence() async {
-    await _ttsService.init();
-    await _ttsService.speak("Navigasyon açıldı. Konumunuz aranıyor.");
-    
-    // Açılış konuşması bittikten sonra konumu bulmaya başla
-    await _getLocationAndAddress();
-  }
-
-  Future<void> _getLocationAndAddress() async {
-    final bool granted = await _permissionService.ensureLocationPermission();
-    if (!granted) {
-      await _updateStatusAndSpeak("Konum izni reddedildi. Navigasyon başlatılamıyor.");
+  Future<void> _listen() async {
+    if (_busy) return;
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() => _listening = false);
       return;
     }
-
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      await _updateStatusAndSpeak("GPS kapalı. Lütfen konum servislerini açın.");
-      await Geolocator.openLocationSettings();
-      return;
+    setState(() => _busy = true);
+    try {
+      final ready = await _speech.initialize(
+        onStatus: (status) {
+          if (mounted && (status == 'done' || status == 'notListening')) {
+            setState(() => _listening = false);
+          }
+        },
+        onError: (_) {
+          if (mounted) setState(() => _listening = false);
+          _report('Ses tanıma kullanılamadı. Hedefi yazabilirsiniz.');
+        },
+      );
+      if (!mounted) return;
+      if (!ready) {
+        _report('Ses tanıma kullanılamadı. Hedefi yazabilirsiniz.');
+        return;
+      }
+      setState(() => _listening = true);
+      await _speech.listen(
+        localeId: 'tr_TR',
+        onResult: (result) {
+          if (!mounted) return;
+          _destination.text = result.recognizedWords;
+          if (result.finalResult) {
+            setState(() => _listening = false);
+            _report('Hedefi kontrol edip haritayı açın.');
+          }
+        },
+      );
+    } catch (_) {
+      if (mounted) setState(() => _listening = false);
+      _report('Ses tanıma başlatılamadı.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
 
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+  Future<void> _openMaps() async {
+    final destination = _destination.text.trim();
+    if (destination.isEmpty || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await _speech.stop();
+      final opened = await launchUrl(walkingDirections(destination),
+          mode: LaunchMode.externalApplication);
+      _report(opened ? 'Harita açıldı.' : 'Harita açılamadı.');
+    } catch (_) {
+      _report('Harita açılamadı.');
+    } finally {
+      if (mounted) setState(() { _busy = false; _listening = false; });
+    }
+  }
+
+  Future<void> _location() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        _report('Konum servisi kapalı.');
+        return;
+      }
+      var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
-        await _updateStatusAndSpeak("Konum izni reddedildi. Navigasyon başlatılamıyor.");
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        _report('Konum izni verilmedi.');
         return;
       }
-    }
-    if (permission == LocationPermission.deniedForever) {
-      await _updateStatusAndSpeak("Konum izni kalıcı olarak reddedildi. Lütfen uygulama ayarlarından izin verin.");
-      await Geolocator.openAppSettings();
-      return;
-    }
-
-    try {
-      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-      List<Placemark> placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
-      if (placemarks.isNotEmpty) {
-        String address = "${placemarks[0].thoroughfare ?? ''} ${placemarks[0].subLocality ?? ''}";
-        setState(() { _currentLocationText = "Buradasınız:\n$address"; _isLocating = false; });
-        // Artık diğer ses bittiği için bu ses kesinlikle duyulacak
-        await _ttsService.speak("Şu an $address konumundasınız.");
-      }
-    } catch (e) {
-      await _updateStatusAndSpeak("Konum bulunamadı. Lütfen tekrar deneyin.");
-    }
-  }
-
-  void _listenForDestination() async {
-    if (!_isListening) {
-      final bool micGranted = await _permissionService.ensureMicrophonePermission();
-      if (!micGranted) {
-        setState(() {
-          _spokenDestination = "Mikrofon izni verilmedi.";
-          _isListening = false;
-        });
-        await _ttsService.speak("Mikrofon izni verilmedi.");
-        return;
-      }
-
-      bool available = await _speech.initialize();
-      if (available) {
-        setState(() { _isListening = true; _spokenDestination = "Bekleniyor..."; });
-        
-        await _ttsService.speak("Nereye gitmek istiyorsunuz?");
-        
-        setState(() { _spokenDestination = "Sizi dinliyorum..."; });
-        _speech.listen(
-          localeId: 'tr_TR',
-          onResult: (val) {
-            setState(() { _spokenDestination = val.recognizedWords; });
-            if (val.hasConfidenceRating && val.confidence > 0) {
-              _speech.stop();
-              _launchRealNavigation(val.recognizedWords);
-            }
-          },
-        );
-      } else {
-        setState(() {
-          _isListening = false;
-          _spokenDestination = "Sesli komut başlatılamadı.";
-        });
-        await _ttsService.speak("Sesli komut servisi kullanılamıyor.");
-      }
-    } else {
-      setState(() => _isListening = false);
-      _speech.stop();
-    }
-  }
-
-  void _launchRealNavigation(String destination) async {
-    setState(() => _isListening = false);
-    final String query = Uri.encodeComponent(destination);
-    final Uri url = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$query&travelmode=walking&dir_action=navigate");
-    try {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      await _ttsService.speak("Navigasyon başlatılamadı.");
+      final position = await Geolocator.getCurrentPosition(
+        timeLimit: const Duration(seconds: 15),
+      );
+      _report('Konum alındı. Tahmini GPS doğruluğu: ${position.accuracy.round()} m.');
+    } catch (_) {
+      _report('Konum alınamadı. Haritayı yine de açabilirsiniz.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   void dispose() {
-    _ttsService.stop();
-    _speech.stop();
+    _speech.cancel();
+    _tts.stop();
+    _destination.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF111827),
-      appBar: AppBar(title: const Text('Navigasyon', style: TextStyle(color: Colors.white)), backgroundColor: const Color(0xFF1F2937), iconTheme: const IconThemeData(color: Colors.white)),
-      body: Column(
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Sesli Navigasyon')),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
         children: [
-          Expanded(child: Center(child: Text(_currentLocationText, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, color: Colors.yellowAccent)))),
-          InkWell(
-            onTap: _listenForDestination,
-            child: Container(
-              height: 300, width: double.infinity, color: _isListening ? Colors.redAccent : Colors.blueAccent,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(_isListening ? Icons.mic : Icons.mic_none, size: 80, color: Colors.white),
-                Text(_isListening ? "DİNLENİYOR..." : "ROTA İÇİN DOKUN", style: const TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold))
-              ]),
-            ),
+          const Text('Yaya rotası harita uygulamasında açılır. Erişilebilir rota garantisi verilmez.'),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _destination,
+            decoration: const InputDecoration(labelText: 'Hedef'),
+            onChanged: (_) => setState(() {}),
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _listen,
+            icon: Icon(_listening ? Icons.mic_off : Icons.mic),
+            label: Text(_listening ? 'Dinlemeyi durdur' : 'Sesli hedef gir'),
+          ),
+          FilledButton.icon(
+            onPressed: _busy ? null : _openMaps,
+            icon: const Icon(Icons.directions_walk),
+            label: const Text('Haritada rotayı aç'),
+          ),
+          OutlinedButton(onPressed: _busy ? null : _location, child: const Text('Konumu kontrol et')),
+          const SizedBox(height: 16),
+          Semantics(liveRegion: true, child: Text(_status)),
+          TextButton(onPressed: () => _tts.speak(_status), child: const Text('Durumu sesli oku')),
         ],
       ),
-    );
-  }
+    ),
+  );
 }

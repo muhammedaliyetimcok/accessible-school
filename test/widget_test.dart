@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:app/main.dart'; // Senin projenin adı 'app' olduğu için böyle kalmalı
+import 'package:app/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -11,11 +11,8 @@ void main() {
   });
 
   testWidgets('Uygulama başlatma testi', (WidgetTester tester) async {
-    // MyApp yerine bizim gerçek sınıfımız olan AccessibilityApp'i çağırıyoruz
     await tester.pumpWidget(const AccessibilityApp());
     await tester.pumpAndSettle();
-
-    // Uygulamanın çökmeksizin ekrana geldiğini doğrula
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.text('Erişilebilir Okul'), findsOneWidget);
     expect(find.textContaining('GÖRME ASİSTANI'), findsOneWidget);
@@ -32,6 +29,6 @@ void main() {
     expect(find.text('Engel ve Tehlike Algılama'), findsOneWidget);
     expect(find.text('Metin Okuyucu (OCR)'), findsOneWidget);
     expect(find.text('Akıllı Bina Entegrasyonu'), findsOneWidget);
-    expect(find.text('Yüz ve Kişi Tanıma'), findsOneWidget);
+    expect(find.text('Yüz ve Kişi Algılama'), findsOneWidget);
   });
 }

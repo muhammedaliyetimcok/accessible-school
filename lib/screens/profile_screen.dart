@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:image_picker/image_picker.dart'; // GALERİ İÇİN EKLENDİ
-import 'dart:io'; // YEREL DOSYA İÇİN EKLENDİ
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class ProfileScreen extends StatefulWidget {
   final String? currentImageUrl;
@@ -29,6 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadProfileData() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _nameController.text = prefs.getString('profile_name') ?? '';
       _surnameController.text = prefs.getString('profile_surname') ?? '';
@@ -44,19 +45,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await prefs.setString('profile_phone', _phoneController.text);
     await prefs.setString('profile_student_id', _studentIdController.text);
     
+    if (!mounted) return;
     widget.onSave(_tempImageUrl);
     if (mounted) Navigator.pop(context);
   }
-
-  // YENİ: GALERİDEN FOTOĞRAF SEÇME FONKSİYONU
   Future<void> _pickImageFromGallery() async {
     final ImagePicker picker = ImagePicker();
-    // Galeriyi aç ve fotoğraf seçtir
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
     
-    if (image != null) {
+    if (image != null && mounted) {
       setState(() {
-        // Seçilen fotoğrafın telefondaki gerçek yolunu (path) kaydet
         _tempImageUrl = image.path; 
       });
     }
@@ -97,11 +95,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           children: [
             GestureDetector(
-              onTap: _pickImageFromGallery, // TIKLANDIĞINDA ARTIK GALERİ AÇILACAK
+              onTap: _pickImageFromGallery,
               child: CircleAvatar(
                 radius: 60,
                 backgroundColor: const Color(0xFFF3F4F6),
-                // YENİ: NetworkImage YERİNE FileImage KULLANILDI
                 backgroundImage: _tempImageUrl != null && _tempImageUrl!.isNotEmpty 
                     ? FileImage(File(_tempImageUrl!)) 
                     : null,
