@@ -30,7 +30,7 @@ The camera tools share initialization, permission handling, lifecycle cleanup an
 
 ## Run locally
 
-Use a Flutter SDK that supports Dart 3.11.4 or later. Android is the initial build target; camera, GPS, speech and BLE require a supported physical device.
+Use Flutter 3.47.7 and JDK 17, the versions used by CI. Android is the initial build target; camera, GPS, speech and BLE require a supported physical device.
 
 ```sh
 flutter pub get
@@ -39,7 +39,7 @@ flutter test
 flutter run
 ```
 
-[GitHub Actions](https://github.com/muhammedaliyetimcok/accessible-school/actions) runs automated checks and attempts an Android debug APK build. Build artifacts, when available, can be downloaded from the corresponding run.
+[GitHub Actions](https://github.com/muhammedaliyetimcok/accessible-school/actions) runs static analysis, tests and an Android debug APK build. Build artifacts, when available, can be downloaded from the corresponding run.
 
 ## Limitations and privacy
 
@@ -47,7 +47,7 @@ This is an assistive technology prototype, not a certified navigation or safety 
 
 The previous experimental face-matching implementation was removed from the user flow because it had no validated identity accuracy. Existing profiles are not used. Real building integration requires authenticated hardware, a documented protocol and physical safety testing.
 
-iOS support and real-device functionality have not been independently verified. Android debug builds are for evaluation, not production distribution.
+iOS, web, desktop and real-device functionality have not been independently verified. Android debug builds are for evaluation, not production distribution.
 
 ## Next steps
 
@@ -58,4 +58,4 @@ iOS support and real-device functionality have not been independently verified. 
 
 ## Project context
 
-Developed as a university accessibility project. Repository changes preserve the original project history.
+Developed as a university accessibility project.

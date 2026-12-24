@@ -1,11 +1,11 @@
 {
-    "name": "app",
-    "short_name": "app",
+    "name": "Erişilebilir Okul",
+    "short_name": "Erişilebilir Okul",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Mobile accessibility tools for campus life.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
