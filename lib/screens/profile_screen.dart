@@ -6,7 +6,7 @@ import 'dart:io';
 class ProfileScreen extends StatefulWidget {
   final String? currentImageUrl;
   final ValueChanged<String?> onSave;
-  const ProfileScreen({Key? key, this.currentImageUrl, required this.onSave}) : super(key: key);
+  const ProfileScreen({super.key, this.currentImageUrl, required this.onSave});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -14,7 +14,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   String? _tempImageUrl;
-  
+
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _surnameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -24,7 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _tempImageUrl = widget.currentImageUrl;
-    _loadProfileData(); 
+    _loadProfileData();
   }
 
   Future<void> _loadProfileData() async {
@@ -44,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await prefs.setString('profile_surname', _surnameController.text);
     await prefs.setString('profile_phone', _phoneController.text);
     await prefs.setString('profile_student_id', _studentIdController.text);
-    
+
     if (!mounted) return;
     widget.onSave(_tempImageUrl);
     if (mounted) Navigator.pop(context);
@@ -52,10 +52,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _pickImageFromGallery() async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    
+
     if (image != null && mounted) {
       setState(() {
-        _tempImageUrl = image.path; 
+        _tempImageUrl = image.path;
       });
     }
   }
@@ -99,11 +99,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: CircleAvatar(
                 radius: 60,
                 backgroundColor: const Color(0xFFF3F4F6),
-                backgroundImage: _tempImageUrl != null && _tempImageUrl!.isNotEmpty 
-                    ? FileImage(File(_tempImageUrl!)) 
+                backgroundImage: _tempImageUrl != null && _tempImageUrl!.isNotEmpty
+                    ? FileImage(File(_tempImageUrl!))
                     : null,
-                child: _tempImageUrl == null || _tempImageUrl!.isEmpty 
-                    ? const Icon(Icons.add_a_photo, size: 40, color: Color(0xFF9CA3AF)) 
+                child: _tempImageUrl == null || _tempImageUrl!.isEmpty
+                    ? const Icon(Icons.add_a_photo, size: 40, color: Color(0xFF9CA3AF))
                     : null,
               ),
             ),
